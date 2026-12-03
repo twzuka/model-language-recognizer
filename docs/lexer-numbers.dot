@@ -1,0 +1,66 @@
+digraph Numbers {
+  graph [rankdir=LR, bgcolor="white", labelloc=t,
+    label="Автомат чисел. На каждой дуге прочитать один символ. Буквы в обоих регистрах.",
+    fontname="DejaVu Sans", nodesep=0.42, ranksep=0.72];
+  node [shape=box, style="rounded,filled", color="#31456b", fillcolor="#eef4fb", fontname="DejaVu Sans", fontsize=10];
+  edge [color="#31456b", fontname="DejaVu Sans", fontsize=9];
+  {rank=same; BIN_DIGITS; OCT_DIGITS; DEC_DIGITS; DOT;}
+  {rank=same; HEX_BODY; EXP_DIGITS_OR_HEX; FRACTION;}
+  START [label="Начало числа"];
+  BIN_DIGITS [label="Цифры 0–1\nINTEGER", peripheries=2, fillcolor="#e3f2e4"];
+  OCT_DIGITS [label="Цифры 0–7\nINTEGER", peripheries=2, fillcolor="#e3f2e4"];
+  DEC_DIGITS [label="Цифры 0–9\nINTEGER", peripheries=2, fillcolor="#e3f2e4"];
+  INT_OR_HEX [label="После B или D\nINTEGER", peripheries=2, fillcolor="#e3f2e4"];
+  HEX_BODY [label="Цифры и буквы A–F"];
+  INT_END [label="После H или O\nINTEGER", peripheries=2, fillcolor="#e3f2e4"];
+  EXP_OR_HEX [label="После E в целой части"];
+  EXP_DIGITS_OR_HEX [label="Цифры после E\nREAL", peripheries=2, fillcolor="#e3f2e4"];
+  DOT [label="После точки"];
+  FRACTION [label="Дробные цифры\nREAL", peripheries=2, fillcolor="#e3f2e4"];
+  EXPONENT [label="После E в дроби"];
+  EXP_SIGN [label="После знака порядка"];
+  EXP_DIGITS [label="Цифры порядка\nREAL", peripheries=2, fillcolor="#e3f2e4"];
+  START -> BIN_DIGITS [label="0–1"];
+  START -> OCT_DIGITS [label="2–7"];
+  START -> DEC_DIGITS [label="8–9"];
+  START -> DOT [label="."];
+  BIN_DIGITS -> BIN_DIGITS [label="0–1"];
+  BIN_DIGITS -> OCT_DIGITS [label="2–7"];
+  BIN_DIGITS -> DEC_DIGITS [label="8–9"];
+  BIN_DIGITS -> INT_OR_HEX [label="B, D"];
+  BIN_DIGITS -> HEX_BODY [label="A, C, F"];
+  BIN_DIGITS -> INT_END [label="H, O"];
+  BIN_DIGITS -> EXP_OR_HEX [label="E"];
+  BIN_DIGITS -> DOT [label="."];
+  OCT_DIGITS -> OCT_DIGITS [label="0–7"];
+  OCT_DIGITS -> DEC_DIGITS [label="8–9"];
+  OCT_DIGITS -> INT_OR_HEX [label="D"];
+  OCT_DIGITS -> HEX_BODY [label="A, B, C, F"];
+  OCT_DIGITS -> INT_END [label="H, O"];
+  OCT_DIGITS -> EXP_OR_HEX [label="E"];
+  OCT_DIGITS -> DOT [label="."];
+  DEC_DIGITS -> DEC_DIGITS [label="0–9"];
+  DEC_DIGITS -> INT_OR_HEX [label="D"];
+  DEC_DIGITS -> HEX_BODY [label="A, B, C, F"];
+  DEC_DIGITS -> INT_END [label="H"];
+  DEC_DIGITS -> EXP_OR_HEX [label="E"];
+  DEC_DIGITS -> DOT [label="."];
+  INT_OR_HEX -> HEX_BODY [label="0–9, A–F"];
+  INT_OR_HEX -> INT_END [label="H"];
+  HEX_BODY -> HEX_BODY [label="0–9, A–F"];
+  HEX_BODY -> INT_END [label="H"];
+  EXP_OR_HEX -> EXP_DIGITS_OR_HEX [label="0–9"];
+  EXP_OR_HEX -> HEX_BODY [label="A–F"];
+  EXP_OR_HEX -> INT_END [label="H"];
+  EXP_OR_HEX -> EXP_SIGN [label="+, -"];
+  EXP_DIGITS_OR_HEX -> EXP_DIGITS_OR_HEX [label="0–9"];
+  EXP_DIGITS_OR_HEX -> HEX_BODY [label="A–F"];
+  EXP_DIGITS_OR_HEX -> INT_END [label="H"];
+  DOT -> FRACTION [label="0–9"];
+  FRACTION -> FRACTION [label="0–9"];
+  FRACTION -> EXPONENT [label="E"];
+  EXPONENT -> EXP_DIGITS [label="0–9"];
+  EXPONENT -> EXP_SIGN [label="+, -"];
+  EXP_SIGN -> EXP_DIGITS [label="0–9"];
+  EXP_DIGITS -> EXP_DIGITS [label="0–9"];
+}

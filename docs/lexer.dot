@@ -1,0 +1,37 @@
+digraph Scanner {
+  graph [rankdir=LR, bgcolor="white", fontname="DejaVu Sans", label="Сканер варианта 26", labelloc=t, nodesep=0.45, ranksep=0.65];
+  node [shape=box, style="rounded,filled", color="#31456b", fillcolor="#eef4fb", fontname="DejaVu Sans", fontsize=11];
+  edge [color="#31456b", fontname="DejaVu Sans", fontsize=9];
+
+  H [shape=circle, label="H\nНачало"];
+  I [label="I\nЧтение имени"];
+  N [label="N\nАвтомат числа"];
+  C1 [label="C1\nПосле /"];
+  C [label="C\nВ комментарии"];
+  CS [label="CS\nПосле *"];
+  D [label="D\nПосле :"];
+  V [shape=doublecircle, label="V\nКонец", fillcolor="#e3f2e4"];
+  ER [label="ER\nОшибка", fillcolor="#fbe9e7"];
+
+  H -> H [label="пробельный / пропустить\nпрочий ограничитель / emit(2)"];
+  H -> I [label="буква / начать имя"];
+  I -> I [label="буква или цифра / накопить"];
+  I -> H [label="граница / emit(1) или emit(4)"];
+  H -> N [label="цифра или точка / перейти в START"];
+  N -> H [label="допустимое число на границе / emit(3)"];
+  N -> ER [label="недопустимое число / сообщить ошибку"];
+  H -> D [label=": / запомнить"];
+  D -> H [label="= / прочитать и emit(2) для :=\nиначе / emit(2) для :"];
+  H -> C1 [label="«/» / прочитать"];
+  C1 -> C [label="«*» / прочитать"];
+  C1 -> ER [label="иначе / недопустимый символ «/»"];
+  C -> C [label="любой, кроме * и EOF / пропустить"];
+  C -> CS [label="* / прочитать"];
+  CS -> CS [label="* / прочитать"];
+  CS -> C [label="кроме *, / и EOF / пропустить"];
+  CS -> H [label="«/» / прочитать и закрыть комментарий"];
+  C -> ER [label="EOF / незакрытый комментарий"];
+  CS -> ER [label="EOF / незакрытый комментарий"];
+  H -> V [label="EOF / завершить"];
+  H -> ER [label="прочий символ / сообщить ошибку"];
+}
