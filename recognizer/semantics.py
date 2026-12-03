@@ -273,7 +273,10 @@ def analyze(tree: SyntaxNode, *, trace: bool = False) -> SemanticResult:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Семантический анализ программы варианта 26.")
+    parser = argparse.ArgumentParser(
+        prog="python -m recognizer",
+        description="Распознаватель модельного языка, вариант 26.",
+    )
     parser.add_argument("source", type=Path, help="файл исходной программы в UTF-8")
     parser.add_argument("--tables", action="store_true", help="вывести таблицы семантического анализа")
     parser.add_argument("--trace", action="store_true", help="вывести шаги работы стека типов")
@@ -281,8 +284,17 @@ def main(argv: list[str] | None = None) -> int:
     try:
         source = args.source.read_text(encoding="utf-8-sig")
         result = analyze(parse(scan(source).tokens), trace=args.trace)
-    except (OSError, UnicodeError, LexicalError, SyntacticError, NestingError, SemanticError) as error:
-        print(error, file=sys.stderr)
+    except (OSError, UnicodeError) as error:
+        print(f"Ошибка чтения файла. {error}", file=sys.stderr)
+        return 1
+    except (LexicalError, SyntacticError, SemanticError, NestingError) as error:
+        heading = {
+            LexicalError: "Лексическая ошибка",
+            SyntacticError: "Синтаксическая ошибка",
+            SemanticError: "Семантическая ошибка",
+            NestingError: "Ограничение анализа",
+        }[type(error)]
+        print(f"{heading}. {error}", file=sys.stderr)
         return 1
 
     print("Программа прошла семантическую проверку.")
