@@ -1,0 +1,404 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg aria-labelledby="title" xmlns="http://www.w3.org/2000/svg" width="540" height="983" viewBox="0 0 540 983" role="img">
+  <title id="title">Идентификаторы и целые числа. Вариант 26</title>
+  <style>
+        .railroad-diagram path { fill: none; stroke: #243347; stroke-width: 1.5; }
+        .railroad-diagram rect { stroke: #243347; stroke-width: 1.5; }
+        .terminal rect { fill: #eaf0f9; }
+        .non-terminal rect { fill: #fff; }
+        text { fill: #142033; font-family: "DejaVu Sans", sans-serif; }
+        .railroad-diagram text { font-family: "DejaVu Sans Mono", monospace; font-size: 14px; text-anchor: middle; }
+        .sheet-title { font-size: 20px; font-weight: 700; }
+        .rule-name { font-size: 15px; font-weight: 700; }
+    </style>
+  <rect width="100%" height="100%" fill="#fff" />
+  <text class="sheet-title" x="20" y="28">Идентификаторы и целые числа</text>
+  <g transform="translate(0 48)">
+    <title>идентификатор</title>
+    <text class="rule-name" x="20" y="15">идентификатор</text>
+    <svg class="railroad-diagram" height="109" viewBox="0 0 335.0 109" width="335.0" y="20">
+      <g transform="translate(.5 .5)">
+        <g>
+          <path d="M20 30v20m10 -20v20m-10 -10h20" />
+        </g>
+        <path d="M40 40h10" />
+        <g>
+          <path d="M50 40h0.0" />
+          <path d="M285.0 40h0.0" />
+          <g class="terminal ">
+            <path d="M50.0 40h0.0" />
+            <path d="M112.5 40h0.0" />
+            <rect height="22" rx="10" ry="10" width="62.5" x="50" y="29" />
+            <text x="81.25" y="44">БУКВА</text>
+          </g>
+          <path d="M112.5 40h10" />
+          <g>
+            <path d="M122.5 40h0.0" />
+            <path d="M285.0 40h0.0" />
+            <path d="M122.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+            <g>
+              <path d="M142.5 20h122.5" />
+            </g>
+            <path d="M265.0 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+            <path d="M122.5 40h20" />
+            <g>
+              <path d="M142.5 40h0.0" />
+              <path d="M265.0 40h0.0" />
+              <path d="M142.5 40h10" />
+              <g>
+                <path d="M152.5 40h0.0" />
+                <path d="M255.0 40h0.0" />
+                <path d="M152.5 40h20" />
+                <g class="terminal ">
+                  <path d="M172.5 40h0.0" />
+                  <path d="M235.0 40h0.0" />
+                  <rect height="22" rx="10" ry="10" width="62.5" x="172.5" y="29" />
+                  <text x="203.75" y="44">БУКВА</text>
+                </g>
+                <path d="M235.0 40h20" />
+                <path d="M152.5 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+                <g class="terminal ">
+                  <path d="M172.5 70h0.0" />
+                  <path d="M235.0 70h0.0" />
+                  <rect height="22" rx="10" ry="10" width="62.5" x="172.5" y="59" />
+                  <text x="203.75" y="74">ЦИФРА</text>
+                </g>
+                <path d="M235.0 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+              </g>
+              <path d="M255.0 40h10" />
+              <path d="M152.5 40a10 10 0 0 0 -10 10v29a10 10 0 0 0 10 10" />
+              <g>
+                <path d="M152.5 89h102.5" />
+              </g>
+              <path d="M255.0 89a10 10 0 0 0 10 -10v-29a10 10 0 0 0 -10 -10" />
+            </g>
+            <path d="M265.0 40h20" />
+          </g>
+        </g>
+        <path d="M285.0 40h10" />
+        <path d="M 295.0 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+      </g>
+    </svg>
+  </g>
+  <g transform="translate(0 185)">
+    <title>число</title>
+    <text class="rule-name" x="20" y="15">число</text>
+    <svg class="railroad-diagram" height="92" viewBox="0 0 259.0 92" width="259.0" y="20">
+      <g transform="translate(.5 .5)">
+        <g>
+          <path d="M20 21v20m10 -20v20m-10 -10h20" />
+        </g>
+        <g>
+          <path d="M40 31h0.0" />
+          <path d="M219.0 31h0.0" />
+          <path d="M40.0 31h20" />
+          <g class="non-terminal ">
+            <path d="M60.0 31h38.25" />
+            <path d="M160.75 31h38.25" />
+            <rect height="22" width="62.5" x="98.25" y="20" />
+            <text x="129.5" y="35">целое</text>
+          </g>
+          <path d="M199.0 31h20" />
+          <path d="M40.0 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+          <g class="non-terminal ">
+            <path d="M60.0 61h0.0" />
+            <path d="M199.0 61h0.0" />
+            <rect height="22" width="139" x="60" y="50" />
+            <text x="129.5" y="65">действительное</text>
+          </g>
+          <path d="M199.0 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+        </g>
+        <path d="M 219.0 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+      </g>
+    </svg>
+  </g>
+  <g transform="translate(0 305)">
+    <title>целое</title>
+    <text class="rule-name" x="20" y="15">целое</text>
+    <svg class="railroad-diagram" height="152" viewBox="0 0 284.5 152" width="284.5" y="20">
+      <g transform="translate(.5 .5)">
+        <g>
+          <path d="M20 21v20m10 -20v20m-10 -10h20" />
+        </g>
+        <g>
+          <path d="M40 31h0.0" />
+          <path d="M244.5 31h0.0" />
+          <path d="M40.0 31h20" />
+          <g class="non-terminal ">
+            <path d="M60.0 31h38.25" />
+            <path d="M186.25 31h38.25" />
+            <rect height="22" width="88" x="98.25" y="20" />
+            <text x="142.25" y="35">двоичное</text>
+          </g>
+          <path d="M224.5 31h20" />
+          <path d="M40.0 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+          <g class="non-terminal ">
+            <path d="M60.0 61h21.25" />
+            <path d="M203.25 61h21.25" />
+            <rect height="22" width="122" x="81.25" y="50" />
+            <text x="142.25" y="65">восьмеричное</text>
+          </g>
+          <path d="M224.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+          <path d="M40.0 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+          <g class="non-terminal ">
+            <path d="M60.0 91h29.75" />
+            <path d="M194.75 91h29.75" />
+            <rect height="22" width="105" x="89.75" y="80" />
+            <text x="142.25" y="95">десятичное</text>
+          </g>
+          <path d="M224.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+          <path d="M40.0 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+          <g class="non-terminal ">
+            <path d="M60.0 121h0.0" />
+            <path d="M224.5 121h0.0" />
+            <rect height="22" width="164.5" x="60" y="110" />
+            <text x="142.25" y="125">шестнадцатеричное</text>
+          </g>
+          <path d="M224.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+        </g>
+        <path d="M 244.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+      </g>
+    </svg>
+  </g>
+  <g transform="translate(0 485)">
+    <title>двоичное</title>
+    <text class="rule-name" x="20" y="15">двоичное</text>
+    <svg class="railroad-diagram" height="92" viewBox="0 0 337.5 92" width="337.5" y="20">
+      <g transform="translate(.5 .5)">
+        <g>
+          <path d="M20 21v20m10 -20v20m-10 -10h20" />
+        </g>
+        <path d="M40 31h10" />
+        <g>
+          <path d="M50 31h0.0" />
+          <path d="M287.5 31h0.0" />
+          <g>
+            <path d="M50.0 31h0.0" />
+            <path d="M209.0 31h0.0" />
+            <path d="M50.0 31h10" />
+            <g class="terminal ">
+              <path d="M60.0 31h0.0" />
+              <path d="M199.0 31h0.0" />
+              <rect height="22" rx="10" ry="10" width="139" x="60" y="20" />
+              <text x="129.5" y="35">ДВОИЧНАЯ ЦИФРА</text>
+            </g>
+            <path d="M199.0 31h10" />
+            <path d="M60.0 31a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+            <g>
+              <path d="M60.0 51h139.0" />
+            </g>
+            <path d="M199.0 51a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+          </g>
+          <path d="M209.0 31h10" />
+          <g>
+            <path d="M219.0 31h0.0" />
+            <path d="M287.5 31h0.0" />
+            <path d="M219.0 31h20" />
+            <g class="terminal ">
+              <path d="M239.0 31h0.0" />
+              <path d="M267.5 31h0.0" />
+              <rect height="22" rx="10" ry="10" width="28.5" x="239" y="20" />
+              <text x="253.25" y="35">B</text>
+            </g>
+            <path d="M267.5 31h20" />
+            <path d="M219.0 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+            <g class="terminal ">
+              <path d="M239.0 61h0.0" />
+              <path d="M267.5 61h0.0" />
+              <rect height="22" rx="10" ry="10" width="28.5" x="239" y="50" />
+              <text x="253.25" y="65">b</text>
+            </g>
+            <path d="M267.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+          </g>
+        </g>
+        <path d="M287.5 31h10" />
+        <path d="M 297.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+      </g>
+    </svg>
+  </g>
+  <g transform="translate(0 605)">
+    <title>восьмеричное</title>
+    <text class="rule-name" x="20" y="15">восьмеричное</text>
+    <svg class="railroad-diagram" height="92" viewBox="0 0 371.5 92" width="371.5" y="20">
+      <g transform="translate(.5 .5)">
+        <g>
+          <path d="M20 21v20m10 -20v20m-10 -10h20" />
+        </g>
+        <path d="M40 31h10" />
+        <g>
+          <path d="M50 31h0.0" />
+          <path d="M321.5 31h0.0" />
+          <g>
+            <path d="M50.0 31h0.0" />
+            <path d="M243.0 31h0.0" />
+            <path d="M50.0 31h10" />
+            <g class="terminal ">
+              <path d="M60.0 31h0.0" />
+              <path d="M233.0 31h0.0" />
+              <rect height="22" rx="10" ry="10" width="173" x="60" y="20" />
+              <text x="146.5" y="35">ВОСЬМЕРИЧНАЯ ЦИФРА</text>
+            </g>
+            <path d="M233.0 31h10" />
+            <path d="M60.0 31a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+            <g>
+              <path d="M60.0 51h173.0" />
+            </g>
+            <path d="M233.0 51a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+          </g>
+          <path d="M243.0 31h10" />
+          <g>
+            <path d="M253.0 31h0.0" />
+            <path d="M321.5 31h0.0" />
+            <path d="M253.0 31h20" />
+            <g class="terminal ">
+              <path d="M273.0 31h0.0" />
+              <path d="M301.5 31h0.0" />
+              <rect height="22" rx="10" ry="10" width="28.5" x="273" y="20" />
+              <text x="287.25" y="35">O</text>
+            </g>
+            <path d="M301.5 31h20" />
+            <path d="M253.0 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+            <g class="terminal ">
+              <path d="M273.0 61h0.0" />
+              <path d="M301.5 61h0.0" />
+              <rect height="22" rx="10" ry="10" width="28.5" x="273" y="50" />
+              <text x="287.25" y="65">o</text>
+            </g>
+            <path d="M301.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+          </g>
+        </g>
+        <path d="M321.5 31h10" />
+        <path d="M 331.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+      </g>
+    </svg>
+  </g>
+  <g transform="translate(0 725)">
+    <title>десятичное</title>
+    <text class="rule-name" x="20" y="15">десятичное</text>
+    <svg class="railroad-diagram" height="101" viewBox="0 0 366.0 101" width="366.0" y="20">
+      <g transform="translate(.5 .5)">
+        <g>
+          <path d="M20 30v20m10 -20v20m-10 -10h20" />
+        </g>
+        <path d="M40 40h10" />
+        <g>
+          <path d="M50 40h0.0" />
+          <path d="M316.0 40h0.0" />
+          <g class="non-terminal ">
+            <path d="M50.0 40h0.0" />
+            <path d="M197.5 40h0.0" />
+            <rect height="22" width="147.5" x="50" y="29" />
+            <text x="123.75" y="44">числовая строка</text>
+          </g>
+          <path d="M197.5 40h10" />
+          <g>
+            <path d="M207.5 40h0.0" />
+            <path d="M316.0 40h0.0" />
+            <path d="M207.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+            <g>
+              <path d="M227.5 20h68.5" />
+            </g>
+            <path d="M296.0 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+            <path d="M207.5 40h20" />
+            <g>
+              <path d="M227.5 40h0.0" />
+              <path d="M296.0 40h0.0" />
+              <path d="M227.5 40h20" />
+              <g class="terminal ">
+                <path d="M247.5 40h0.0" />
+                <path d="M276.0 40h0.0" />
+                <rect height="22" rx="10" ry="10" width="28.5" x="247.5" y="29" />
+                <text x="261.75" y="44">D</text>
+              </g>
+              <path d="M276.0 40h20" />
+              <path d="M227.5 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+              <g class="terminal ">
+                <path d="M247.5 70h0.0" />
+                <path d="M276.0 70h0.0" />
+                <rect height="22" rx="10" ry="10" width="28.5" x="247.5" y="59" />
+                <text x="261.75" y="74">d</text>
+              </g>
+              <path d="M276.0 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+            </g>
+            <path d="M296.0 40h20" />
+          </g>
+        </g>
+        <path d="M316.0 40h10" />
+        <path d="M 326.0 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+      </g>
+    </svg>
+  </g>
+  <g transform="translate(0 854)">
+    <title>шестнадцатеричное</title>
+    <text class="rule-name" x="20" y="15">шестнадцатеричное</text>
+    <svg class="railroad-diagram" height="101" viewBox="0 0 516.5 101" width="516.5" y="20">
+      <g transform="translate(.5 .5)">
+        <g>
+          <path d="M20 30v20m10 -20v20m-10 -10h20" />
+        </g>
+        <path d="M40 40h10" />
+        <g>
+          <path d="M50 40h0.0" />
+          <path d="M466.5 40h0.0" />
+          <g class="terminal ">
+            <path d="M50.0 40h0.0" />
+            <path d="M112.5 40h0.0" />
+            <rect height="22" rx="10" ry="10" width="62.5" x="50" y="29" />
+            <text x="81.25" y="44">ЦИФРА</text>
+          </g>
+          <path d="M112.5 40h10" />
+          <g>
+            <path d="M122.5 40h0.0" />
+            <path d="M398.0 40h0.0" />
+            <path d="M122.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+            <g>
+              <path d="M142.5 20h235.5" />
+            </g>
+            <path d="M378.0 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+            <path d="M122.5 40h20" />
+            <g>
+              <path d="M142.5 40h0.0" />
+              <path d="M378.0 40h0.0" />
+              <path d="M142.5 40h10" />
+              <g class="terminal ">
+                <path d="M152.5 40h0.0" />
+                <path d="M368.0 40h0.0" />
+                <rect height="22" rx="10" ry="10" width="215.5" x="152.5" y="29" />
+                <text x="260.25" y="44">ШЕСТНАДЦАТЕРИЧНАЯ ЦИФРА</text>
+              </g>
+              <path d="M368.0 40h10" />
+              <path d="M152.5 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+              <g>
+                <path d="M152.5 60h215.5" />
+              </g>
+              <path d="M368.0 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+            </g>
+            <path d="M378.0 40h20" />
+          </g>
+          <g>
+            <path d="M398.0 40h0.0" />
+            <path d="M466.5 40h0.0" />
+            <path d="M398.0 40h20" />
+            <g class="terminal ">
+              <path d="M418.0 40h0.0" />
+              <path d="M446.5 40h0.0" />
+              <rect height="22" rx="10" ry="10" width="28.5" x="418" y="29" />
+              <text x="432.25" y="44">H</text>
+            </g>
+            <path d="M446.5 40h20" />
+            <path d="M398.0 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+            <g class="terminal ">
+              <path d="M418.0 70h0.0" />
+              <path d="M446.5 70h0.0" />
+              <rect height="22" rx="10" ry="10" width="28.5" x="418" y="59" />
+              <text x="432.25" y="74">h</text>
+            </g>
+            <path d="M446.5 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+          </g>
+        </g>
+        <path d="M466.5 40h10" />
+        <path d="M 476.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+      </g>
+    </svg>
+  </g>
+</svg>
