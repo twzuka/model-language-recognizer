@@ -1,7 +1,7 @@
 digraph Scanner {
   graph [rankdir=LR, bgcolor="white", fontname="DejaVu Sans", label="Сканер варианта 26", labelloc=t, nodesep=0.45, ranksep=0.65];
-  node [shape=box, style="rounded,filled", color="#31456b", fillcolor="#eef4fb", fontname="DejaVu Sans", fontsize=11];
-  edge [color="#31456b", fontname="DejaVu Sans", fontsize=9];
+  node [shape=box, style="rounded,filled", color="black", fillcolor="white", fontname="DejaVu Sans", fontsize=11];
+  edge [color="black", fontname="DejaVu Sans", fontsize=9];
 
   H [shape=circle, label="H\nНачало"];
   I [label="I\nЧтение имени"];
@@ -10,8 +10,8 @@ digraph Scanner {
   C [label="C\nВ комментарии"];
   CS [label="CS\nПосле *"];
   D [label="D\nПосле :"];
-  V [shape=doublecircle, label="V\nКонец", fillcolor="#e3f2e4"];
-  ER [label="ER\nОшибка", fillcolor="#fbe9e7"];
+  V [shape=doublecircle, label="V\nКонец", fillcolor="white"];
+  ER [label="ER\nОшибка", fillcolor="white"];
 
   H -> H [label="пробельный / пропустить\nпрочий ограничитель / emit(2)"];
   H -> I [label="буква / начать имя"];

@@ -2,11 +2,11 @@
 <svg aria-labelledby="title" xmlns="http://www.w3.org/2000/svg" width="750" height="641" viewBox="0 0 750 641" role="img">
   <title id="title">Действительные числа и комментарии. Вариант 26</title>
   <style>
-        .railroad-diagram path { fill: none; stroke: #243347; stroke-width: 1.5; }
-        .railroad-diagram rect { stroke: #243347; stroke-width: 1.5; }
-        .terminal rect { fill: #eaf0f9; }
+        .railroad-diagram path { fill: none; stroke: #000; stroke-width: 1.5; }
+        .railroad-diagram rect { stroke: #000; stroke-width: 1.5; }
+        .terminal rect { fill: #fff; }
         .non-terminal rect { fill: #fff; }
-        text { fill: #142033; font-family: "DejaVu Sans", sans-serif; }
+        text { fill: #000; font-family: "DejaVu Sans", sans-serif; }
         .railroad-diagram text { font-family: "DejaVu Sans Mono", monospace; font-size: 14px; text-anchor: middle; }
         .sheet-title { font-size: 20px; font-weight: 700; }
         .rule-name { font-size: 15px; font-weight: 700; }

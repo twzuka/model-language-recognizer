@@ -2,24 +2,24 @@ digraph Numbers {
   graph [rankdir=LR, bgcolor="white", labelloc=t,
     label="Автомат чисел. На каждой дуге прочитать один символ. Буквы в обоих регистрах.",
     fontname="DejaVu Sans", nodesep=0.42, ranksep=0.72];
-  node [shape=box, style="rounded,filled", color="#31456b", fillcolor="#eef4fb", fontname="DejaVu Sans", fontsize=10];
-  edge [color="#31456b", fontname="DejaVu Sans", fontsize=9];
+  node [shape=box, style="rounded,filled", color="black", fillcolor="white", fontname="DejaVu Sans", fontsize=10];
+  edge [color="black", fontname="DejaVu Sans", fontsize=9];
   {rank=same; BIN_DIGITS; OCT_DIGITS; DEC_DIGITS; DOT;}
   {rank=same; HEX_BODY; EXP_DIGITS_OR_HEX; FRACTION;}
   START [label="Начало числа"];
-  BIN_DIGITS [label="Цифры 0–1\nINTEGER", peripheries=2, fillcolor="#e3f2e4"];
-  OCT_DIGITS [label="Цифры 0–7\nINTEGER", peripheries=2, fillcolor="#e3f2e4"];
-  DEC_DIGITS [label="Цифры 0–9\nINTEGER", peripheries=2, fillcolor="#e3f2e4"];
-  INT_OR_HEX [label="После B или D\nINTEGER", peripheries=2, fillcolor="#e3f2e4"];
+  BIN_DIGITS [label="Цифры 0–1\nINTEGER", peripheries=2, fillcolor="white"];
+  OCT_DIGITS [label="Цифры 0–7\nINTEGER", peripheries=2, fillcolor="white"];
+  DEC_DIGITS [label="Цифры 0–9\nINTEGER", peripheries=2, fillcolor="white"];
+  INT_OR_HEX [label="После B или D\nINTEGER", peripheries=2, fillcolor="white"];
   HEX_BODY [label="Цифры и буквы A–F"];
-  INT_END [label="После H или O\nINTEGER", peripheries=2, fillcolor="#e3f2e4"];
+  INT_END [label="После H или O\nINTEGER", peripheries=2, fillcolor="white"];
   EXP_OR_HEX [label="После E в целой части"];
-  EXP_DIGITS_OR_HEX [label="Цифры после E\nREAL", peripheries=2, fillcolor="#e3f2e4"];
+  EXP_DIGITS_OR_HEX [label="Цифры после E\nREAL", peripheries=2, fillcolor="white"];
   DOT [label="После точки"];
-  FRACTION [label="Дробные цифры\nREAL", peripheries=2, fillcolor="#e3f2e4"];
+  FRACTION [label="Дробные цифры\nREAL", peripheries=2, fillcolor="white"];
   EXPONENT [label="После E в дроби"];
   EXP_SIGN [label="После знака порядка"];
-  EXP_DIGITS [label="Цифры порядка\nREAL", peripheries=2, fillcolor="#e3f2e4"];
+  EXP_DIGITS [label="Цифры порядка\nREAL", peripheries=2, fillcolor="white"];
   START -> BIN_DIGITS [label="0–1"];
   START -> OCT_DIGITS [label="2–7"];
   START -> DEC_DIGITS [label="8–9"];
