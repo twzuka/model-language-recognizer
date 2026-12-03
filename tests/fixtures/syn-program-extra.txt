@@ -1,0 +1,4 @@
+{
+    writeln 1;
+}
+writeln 2;
