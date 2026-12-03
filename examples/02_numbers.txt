@@ -1,0 +1,7 @@
+{
+    whole : %;
+    fraction : !;
+    whole := 101B plus 17o plus 25D plus 0AfH;
+    fraction := .5 plus 2.5e+1 plus 1E-3;
+    writeln whole, fraction, 2E2;
+}

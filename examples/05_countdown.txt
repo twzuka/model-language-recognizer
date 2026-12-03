@@ -1,0 +1,10 @@
+{
+    n, limit : %;
+    readln n, limit;
+    /* Отсчёт начинается с n и продолжается,
+       пока n больше нижней границы. */
+    while (n GT limit) begin
+        if (n GE 2) writeln n div 2;
+        n := n min 1
+    end;
+}

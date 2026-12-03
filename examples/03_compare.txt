@@ -1,0 +1,8 @@
+{
+    a, b : %;
+    same : $;
+    readln a, b;
+    same := (a EQ b) and ~(a NE b);
+    if (same) writeln true else writeln false;
+    if ((a LT 0) or (b LE 0)) writeln a, b;
+}

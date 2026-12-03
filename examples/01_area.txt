@@ -1,0 +1,6 @@
+{
+    length, width, area : %;
+    readln length, width;
+    area := length mult width;
+    writeln area, length plus width;
+}
