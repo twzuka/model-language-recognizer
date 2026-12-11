@@ -29,4 +29,4 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-[Контрольные программы и результаты](docs/checks.md). Проверено на Python 3.12.
+[Корректные программы](examples/) и [примеры с ошибками](tests/fixtures/). Проверено на Python 3.12.
