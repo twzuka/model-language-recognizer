@@ -100,6 +100,7 @@ def test_rejects_invalid_syntax_at_unexpected_token(text, found):
     with pytest.raises(SyntacticError) as error:
         parse_text(text)
 
+    assert error.value.token is not None
     assert error.value.token.text == found
 
 
@@ -127,8 +128,8 @@ def test_nearest_unmatched_if_takes_else():
     ]
 
     outer, inner = conditions
-    assert not outer.children[-1].children
-    assert inner.children[-1].children[0].text == "else"
+    assert not outer.node(-1).children
+    assert inner.node(-1).token(0).text == "else"
 
 
 def test_end_of_compound_statement_allows_outer_if_to_take_else():
@@ -139,8 +140,8 @@ def test_end_of_compound_statement_allows_outer_if_to_take_else():
         if isinstance(node, SyntaxNode) and node.rule == "условный"
     ]
 
-    assert outer.children[-1].children[0].text == "else"
-    assert not inner.children[-1].children
+    assert outer.node(-1).token(0).text == "else"
+    assert not inner.node(-1).children
 
 
 def test_parenthesized_expression_and_operator_priorities_are_reflected_in_tree():
@@ -151,21 +152,21 @@ def test_parenthesized_expression_and_operator_priorities_are_reflected_in_tree(
         if isinstance(node, SyntaxNode) and node.rule == "вывод"
     )
 
-    def operator_at_level(node):
-        continuation = node.children[1]
-        return continuation.children[0].children[0].text
+    def operator_at_level(node: SyntaxNode) -> str:
+        continuation = node.node(1)
+        return continuation.node(0).token(0).text
 
-    relation = output.children[1]
-    addition = relation.children[0]
-    multiplication = addition.children[0]
-    negation = multiplication.children[0]
-    grouped = negation.children[1]
+    relation = output.node(1)
+    addition = relation.node(0)
+    multiplication = addition.node(0)
+    negation = multiplication.node(0)
+    grouped = negation.node(1)
     assert operator_at_level(relation) == "EQ"
     assert operator_at_level(addition) == "plus"
     assert operator_at_level(multiplication) == "mult"
-    assert negation.children[0].text == "~"
-    assert grouped.children[0].text == "("
-    assert operator_at_level(grouped.children[1].children[0]) == "or"
+    assert negation.token(0).text == "~"
+    assert grouped.token(0).text == "("
+    assert operator_at_level(grouped.node(1).node(0)) == "or"
 
 
 def test_flat_expression_does_not_require_recursive_calls_per_term():
