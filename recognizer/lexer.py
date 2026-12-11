@@ -66,9 +66,31 @@ class LexicalError(ValueError):
 
 
 WORDS = (
-    "begin", "end", "if", "else", "for", "to", "step", "next", "while",
-    "readln", "writeln", "true", "false",
-    "NE", "EQ", "LT", "LE", "GT", "GE", "plus", "min", "or", "mult", "div", "and",
+    "begin",
+    "end",
+    "if",
+    "else",
+    "for",
+    "to",
+    "step",
+    "next",
+    "while",
+    "readln",
+    "writeln",
+    "true",
+    "false",
+    "NE",
+    "EQ",
+    "LT",
+    "LE",
+    "GT",
+    "GE",
+    "plus",
+    "min",
+    "or",
+    "mult",
+    "div",
+    "and",
 )
 DELIMITERS = ("{", "}", "%", "!", "$", ",", ";", ":", ":=", "(", ")", "~")
 
@@ -85,25 +107,53 @@ _NUMBER_CHARACTERS = _NAME_CHARACTERS | {"."}
 _HEX_TRANSITIONS = ((_HEX, "HEX_BODY"), ("h", "INT_END"))
 
 _NUMBER_EDGES = {
-    "START": (("01", "BIN_DIGITS"), ("234567", "OCT_DIGITS"),
-              ("89", "DEC_DIGITS"), (".", "DOT")),
-    "BIN_DIGITS": (("01", "BIN_DIGITS"), ("234567", "OCT_DIGITS"),
-                   ("89", "DEC_DIGITS"), ("bd", "INT_OR_HEX"),
-                   ("acf", "HEX_BODY"), ("ho", "INT_END"),
-                   ("e", "EXP_OR_HEX"), (".", "DOT")),
-    "OCT_DIGITS": (("01234567", "OCT_DIGITS"), ("89", "DEC_DIGITS"),
-                   ("d", "INT_OR_HEX"), ("abcf", "HEX_BODY"),
-                   ("ho", "INT_END"), ("e", "EXP_OR_HEX"), (".", "DOT")),
-    "DEC_DIGITS": ((_DIGITS, "DEC_DIGITS"), ("d", "INT_OR_HEX"),
-                   ("abcf", "HEX_BODY"), ("h", "INT_END"),
-                   ("e", "EXP_OR_HEX"), (".", "DOT")),
+    "START": (
+        ("01", "BIN_DIGITS"),
+        ("234567", "OCT_DIGITS"),
+        ("89", "DEC_DIGITS"),
+        (".", "DOT"),
+    ),
+    "BIN_DIGITS": (
+        ("01", "BIN_DIGITS"),
+        ("234567", "OCT_DIGITS"),
+        ("89", "DEC_DIGITS"),
+        ("bd", "INT_OR_HEX"),
+        ("acf", "HEX_BODY"),
+        ("ho", "INT_END"),
+        ("e", "EXP_OR_HEX"),
+        (".", "DOT"),
+    ),
+    "OCT_DIGITS": (
+        ("01234567", "OCT_DIGITS"),
+        ("89", "DEC_DIGITS"),
+        ("d", "INT_OR_HEX"),
+        ("abcf", "HEX_BODY"),
+        ("ho", "INT_END"),
+        ("e", "EXP_OR_HEX"),
+        (".", "DOT"),
+    ),
+    "DEC_DIGITS": (
+        (_DIGITS, "DEC_DIGITS"),
+        ("d", "INT_OR_HEX"),
+        ("abcf", "HEX_BODY"),
+        ("h", "INT_END"),
+        ("e", "EXP_OR_HEX"),
+        (".", "DOT"),
+    ),
     "INT_OR_HEX": _HEX_TRANSITIONS,
     "HEX_BODY": _HEX_TRANSITIONS,
     "INT_END": (),
-    "EXP_OR_HEX": ((_DIGITS, "EXP_DIGITS_OR_HEX"), ("abcdef", "HEX_BODY"),
-                   ("h", "INT_END"), ("+-", "EXP_SIGN")),
-    "EXP_DIGITS_OR_HEX": ((_DIGITS, "EXP_DIGITS_OR_HEX"),
-                          ("abcdef", "HEX_BODY"), ("h", "INT_END")),
+    "EXP_OR_HEX": (
+        (_DIGITS, "EXP_DIGITS_OR_HEX"),
+        ("abcdef", "HEX_BODY"),
+        ("h", "INT_END"),
+        ("+-", "EXP_SIGN"),
+    ),
+    "EXP_DIGITS_OR_HEX": (
+        (_DIGITS, "EXP_DIGITS_OR_HEX"),
+        ("abcdef", "HEX_BODY"),
+        ("h", "INT_END"),
+    ),
     "DOT": ((_DIGITS, "FRACTION"),),
     "FRACTION": ((_DIGITS, "FRACTION"), ("e", "EXPONENT")),
     "EXPONENT": ((_DIGITS, "EXP_DIGITS"), ("+-", "EXP_SIGN")),
@@ -111,10 +161,14 @@ _NUMBER_EDGES = {
     "EXP_DIGITS": ((_DIGITS, "EXP_DIGITS"),),
 }
 
-_NUMBER_TRANSITIONS = {
-    state: {symbol: target for symbols, target in edges for symbol in symbols}
-    for state, edges in _NUMBER_EDGES.items()
-}
+_NUMBER_TRANSITIONS: dict[str, dict[str, str]] = {}
+for state, edges in _NUMBER_EDGES.items():
+    transitions = {}
+    for symbols, target in edges:
+        for symbol in symbols:
+            transitions[symbol] = target
+    _NUMBER_TRANSITIONS[state] = transitions
+
 _NUMBER_KINDS = {
     "BIN_DIGITS": TokenKind.INTEGER,
     "OCT_DIGITS": TokenKind.INTEGER,
@@ -137,7 +191,7 @@ class _Scanner:
         self.identifiers: dict[str, int] = {}
 
     def _peek(self) -> str:
-        return self.source[self.position:self.position + 1]
+        return self.source[self.position : self.position + 1]
 
     def _advance(self) -> str:
         character = self.source[self.position]
@@ -156,7 +210,7 @@ class _Scanner:
     def _word(self, start: int, line: int, column: int) -> Token:
         while self._peek() in _NAME_CHARACTERS:
             self._advance()
-        text = self.source[start:self.position]
+        text = self.source[start : self.position]
         word_index = _WORD_INDEX.get(text)
         if word_index is not None:
             return Token(TokenKind.WORD, text, line, column, Table.WORDS, word_index)
@@ -176,9 +230,9 @@ class _Scanner:
         if kind is None or self._peek() in _NUMBER_CHARACTERS:
             while self._peek() in _NUMBER_CHARACTERS:
                 self._advance()
-            text = self.source[start:self.position]
+            text = self.source[start : self.position]
             raise LexicalError(f"недопустимая запись числа {text!r}", line, column)
-        text = self.source[start:self.position]
+        text = self.source[start : self.position]
         index = self.numbers.setdefault(text, len(self.numbers) + 1)
         return Token(kind, text, line, column, Table.NUMBERS, index)
 
@@ -225,7 +279,9 @@ def scan(source: str) -> ScanResult:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Лексический анализ программы варианта 26.")
+    parser = argparse.ArgumentParser(
+        description="Лексический анализ программы варианта 26."
+    )
     parser.add_argument("source", type=Path, help="файл исходной программы в UTF-8")
     parser.add_argument("--tables", action="store_true", help="вывести таблицы лексем")
     args = parser.parse_args(argv)
@@ -235,7 +291,12 @@ def main(argv: list[str] | None = None) -> int:
         print(error, file=sys.stderr)
         return 1
 
-    print(" ".join(f"({table},{index})" for table, index in (token.code for token in result.tokens)))
+    print(
+        " ".join(
+            f"({table},{index})"
+            for table, index in (token.code for token in result.tokens)
+        )
+    )
     if args.tables:
         for table, entries in result.tables().items():
             print(f"\nТаблица {int(table)}")

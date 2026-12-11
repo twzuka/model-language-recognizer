@@ -5,7 +5,6 @@ import sys
 
 import pytest
 
-
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
 ERROR_CASES = json.loads((FIXTURES / "expected.json").read_text(encoding="utf-8"))
@@ -15,7 +14,9 @@ EXAMPLES = sorted((ROOT / "examples").glob("*.txt"))
 def run_recognizer(source, *options):
     return subprocess.run(
         [sys.executable, "-m", "recognizer", str(source), *options],
-        cwd=ROOT, capture_output=True, text=True,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
     )
 
 

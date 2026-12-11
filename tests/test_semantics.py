@@ -8,7 +8,6 @@ from recognizer.lexer import scan
 from recognizer.parser import parse
 from recognizer.semantics import BOOLEAN, INTEGER, REAL, SemanticError, analyze
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -30,7 +29,10 @@ def test_coursework_examples_pass_all_stages(filename, expected):
     source = (ROOT / "examples" / filename).read_text(encoding="utf-8")
     result = check(source)
 
-    assert tuple((symbol.token.text, symbol.value_type) for symbol in result.identifiers) == expected
+    assert (
+        tuple((symbol.token.text, symbol.value_type) for symbol in result.identifiers)
+        == expected
+    )
 
 
 @pytest.mark.parametrize(
@@ -131,7 +133,9 @@ def test_type_stack_reduces_multiplication_before_addition():
 def test_type_stack_is_reset_between_expressions():
     result = check("{ writeln (1 plus 2.0), ~false, 1 EQ 2; }", trace=True)
 
-    completed = [step for step in result.steps if step.action.startswith("Тип выражения")]
+    completed = [
+        step for step in result.steps if step.action.startswith("Тип выражения")
+    ]
     assert [step.action for step in completed] == [
         "Тип выражения ! снят со стека",
         "Тип выражения $ снят со стека",
@@ -150,19 +154,34 @@ def test_flat_expression_keeps_left_to_right_stack_reductions():
 @pytest.mark.parametrize(
     ("source", "exit_code", "message"),
     [
-        ("{ x : %; x := 1 plus 2 mult 3; }", 0, "Программа прошла семантическую проверку."),
+        (
+            "{ x : %; x := 1 plus 2 mult 3; }",
+            0,
+            "Программа прошла семантическую проверку.",
+        ),
         ("{ x : %; x := 2.0; }", 1, "нельзя присвоить"),
         ("{ writeln 1 }", 1, "ожидали ';'"),
         ("{ writeln 8O; }", 1, "недопустимая запись числа"),
     ],
 )
-def test_cli_validates_all_stages_and_outputs_requested_tables(tmp_path, source, exit_code, message):
+def test_cli_validates_all_stages_and_outputs_requested_tables(
+    tmp_path, source, exit_code, message
+):
     path = tmp_path / "program.txt"
     path.write_text(source, encoding="utf-8")
 
     result = subprocess.run(
-        [sys.executable, "-m", "recognizer.semantics", str(path), "--tables", "--trace"],
-        cwd=ROOT, capture_output=True, text=True,
+        [
+            sys.executable,
+            "-m",
+            "recognizer.semantics",
+            str(path),
+            "--tables",
+            "--trace",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
     )
 
     assert result.returncode == exit_code

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 import sys
@@ -17,6 +17,18 @@ class SyntaxNode:
 
     rule: str
     children: tuple[SyntaxNode | Token, ...] = ()
+
+    def node(self, index: int) -> SyntaxNode:
+        child = self.children[index]
+        if isinstance(child, SyntaxNode):
+            return child
+        raise TypeError(f"Правило {self.rule}: на позиции {index} ожидался SyntaxNode")
+
+    def token(self, index: int) -> Token:
+        child = self.children[index]
+        if isinstance(child, Token):
+            return child
+        raise TypeError(f"Правило {self.rule}: на позиции {index} ожидался Token")
 
 
 class SyntacticError(ValueError):
@@ -75,7 +87,9 @@ class _Parser:
 
     def _expect(self, *texts: str) -> Token:
         if not self._at(*texts):
-            raise SyntacticError(" или ".join(repr(text) for text in texts), self._peek())
+            raise SyntacticError(
+                " или ".join(repr(text) for text in texts), self._peek()
+            )
         return self._take()
 
     def _identifier(self) -> Token:
@@ -96,7 +110,13 @@ class _Parser:
             raise SyntacticError("конец программы", self._peek())
         return SyntaxNode(
             "программа",
-            (opening, first, separator, _continuation("продолжение_программы", groups), closing),
+            (
+                opening,
+                first,
+                separator,
+                _continuation("продолжение_программы", groups),
+                closing,
+            ),
         )
 
     def _element(self) -> SyntaxNode:
@@ -123,7 +143,9 @@ class _Parser:
         groups = []
         while self._at(","):
             groups.append((self._take(), self._identifier()))
-        return SyntaxNode("список_имён", (first, _continuation("продолжение_имён", groups)))
+        return SyntaxNode(
+            "список_имён", (first, _continuation("продолжение_имён", groups))
+        )
 
     def _operator(self) -> SyntaxNode:
         token = self._peek()
@@ -151,7 +173,9 @@ class _Parser:
         while self._at(";"):
             groups.append((self._take(), self._operator()))
         end = self._expect("end")
-        return SyntaxNode("блок", (begin, first, _continuation("продолжение_блока", groups), end))
+        return SyntaxNode(
+            "блок", (begin, first, _continuation("продолжение_блока", groups), end)
+        )
 
     def _assignment(self) -> SyntaxNode:
         return SyntaxNode(
@@ -168,7 +192,14 @@ class _Parser:
         alternative = (self._take(), self._operator()) if self._at("else") else ()
         return SyntaxNode(
             "условный",
-            (keyword, opening, condition, closing, body, SyntaxNode("ветвь_else", alternative)),
+            (
+                keyword,
+                opening,
+                condition,
+                closing,
+                body,
+                SyntaxNode("ветвь_else", alternative),
+            ),
         )
 
     def _for(self) -> SyntaxNode:
@@ -180,7 +211,8 @@ class _Parser:
         body = self._operator()
         end = self._expect("next")
         return SyntaxNode(
-            "цикл_for", (keyword, initial, to, limit, SyntaxNode("шаг_for", step), body, end)
+            "цикл_for",
+            (keyword, initial, to, limit, SyntaxNode("шаг_for", step), body, end),
         )
 
     def _while(self) -> SyntaxNode:
@@ -204,37 +236,36 @@ class _Parser:
         groups = []
         while self._at(","):
             groups.append((self._take(), self._expression()))
-        return SyntaxNode("вывод", (keyword, first, _continuation("продолжение_вывода", groups)))
-
-    def _binary_level(
-        self,
-        rule: str,
-        continuation: str,
-        operator_rule: str,
-        operators: tuple[str, ...],
-        term: Callable[[], SyntaxNode],
-    ) -> SyntaxNode:
-        first = term()
-        groups = []
-        while self._at(*operators):
-            operator = SyntaxNode(operator_rule, (self._take(),))
-            groups.append((operator, term()))
-        return SyntaxNode(rule, (first, _continuation(continuation, groups)))
+        return SyntaxNode(
+            "вывод", (keyword, first, _continuation("продолжение_вывода", groups))
+        )
 
     def _expression(self) -> SyntaxNode:
-        return self._binary_level(
-            "выражение", "продолжение_отношений", "отношение", _RELATIONS, self._operand
-        )
+        first = self._operand()
+        groups = []
+        while self._at(*_RELATIONS):
+            operator = SyntaxNode("отношение", (self._take(),))
+            groups.append((operator, self._operand()))
+        tail = _continuation("продолжение_отношений", groups)
+        return SyntaxNode("выражение", (first, tail))
 
     def _operand(self) -> SyntaxNode:
-        return self._binary_level(
-            "операнд", "продолжение_сложения", "сложение", _ADDITIONS, self._summand
-        )
+        first = self._summand()
+        groups = []
+        while self._at(*_ADDITIONS):
+            operator = SyntaxNode("сложение", (self._take(),))
+            groups.append((operator, self._summand()))
+        tail = _continuation("продолжение_сложения", groups)
+        return SyntaxNode("операнд", (first, tail))
 
     def _summand(self) -> SyntaxNode:
-        return self._binary_level(
-            "слагаемое", "продолжение_умножения", "умножение", _MULTIPLICATIONS, self._factor
-        )
+        first = self._factor()
+        groups = []
+        while self._at(*_MULTIPLICATIONS):
+            operator = SyntaxNode("умножение", (self._take(),))
+            groups.append((operator, self._factor()))
+        tail = _continuation("продолжение_умножения", groups)
+        return SyntaxNode("слагаемое", (first, tail))
 
     def _factor(self) -> SyntaxNode:
         token = self._peek()
@@ -260,11 +291,15 @@ def parse(tokens: Sequence[Token]) -> SyntaxNode:
     try:
         return _Parser(tokens).program()
     except RecursionError as error:
-        raise NestingError("Слишком глубокая вложенность для рекурсивного разбора.") from error
+        raise NestingError(
+            "Слишком глубокая вложенность для рекурсивного разбора."
+        ) from error
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Синтаксический анализ программы варианта 26.")
+    parser = argparse.ArgumentParser(
+        description="Синтаксический анализ программы варианта 26."
+    )
     parser.add_argument("source", type=Path, help="файл исходной программы в UTF-8")
     args = parser.parse_args(argv)
     try:

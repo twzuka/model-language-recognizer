@@ -6,7 +6,6 @@ import pytest
 
 from recognizer.lexer import LexicalError, Table, TokenKind, scan
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -50,9 +49,25 @@ def test_recognizes_numeric_literal_as_one_token(text, kind):
 @pytest.mark.parametrize(
     "text",
     [
-        "102B", "8o", "7X", "12AB", "1e", "1e+", ".",
-        "3.", "2..3", "1e+2H", "101b2", "18O", "1e2e3",
-        "1.2d", "9H0", "8B", "93O", "1E+.", "2.1e-H",
+        "102B",
+        "8o",
+        "7X",
+        "12AB",
+        "1e",
+        "1e+",
+        ".",
+        "3.",
+        "2..3",
+        "1e+2H",
+        "101b2",
+        "18O",
+        "1e2e3",
+        "1.2d",
+        "9H0",
+        "8B",
+        "93O",
+        "1E+.",
+        "2.1e-H",
     ],
 )
 def test_rejects_entire_malformed_numeric_literal(text):
@@ -67,10 +82,24 @@ def test_word_lookup_is_case_sensitive_and_uses_the_whole_word():
     result = scan("readln readln2 NE Ne near true True afH beginX plus or")
 
     assert [token.text for token in result.tokens] == [
-        "readln", "readln2", "NE", "Ne", "near", "true", "True", "afH", "beginX", "plus", "or"
+        "readln",
+        "readln2",
+        "NE",
+        "Ne",
+        "near",
+        "true",
+        "True",
+        "afH",
+        "beginX",
+        "plus",
+        "or",
     ]
     assert [token.text for token in result.tokens if token.kind is TokenKind.WORD] == [
-        "readln", "NE", "true", "plus", "or"
+        "readln",
+        "NE",
+        "true",
+        "plus",
+        "or",
     ]
     assert result.identifiers == ("readln2", "Ne", "near", "True", "afH", "beginX")
 
@@ -80,11 +109,13 @@ def test_interns_identifiers_and_numeric_spellings_in_first_seen_order():
 
     assert result.identifiers == ("x", "y")
     assert result.numbers == ("10", "10D")
-    assert [token.code for token in result.tokens if token.table == Table.IDENTIFIERS] == [
-        (4, 1), (4, 1), (4, 2), (4, 1), (4, 2)
-    ]
+    assert [
+        token.code for token in result.tokens if token.table == Table.IDENTIFIERS
+    ] == [(4, 1), (4, 1), (4, 2), (4, 1), (4, 2)]
     assert [token.code for token in result.tokens if token.table == Table.NUMBERS] == [
-        (3, 1), (3, 2), (3, 1)
+        (3, 1),
+        (3, 2),
+        (3, 1),
     ]
     for token in result.tokens:
         assert result.tables()[token.table][token.index - 1] == token.text
@@ -93,9 +124,27 @@ def test_interns_identifiers_and_numeric_spellings_in_first_seen_order():
 def test_recognizes_colon_and_assignment_as_distinct_delimiters():
     result = scan("{ x:%; x:=~(y); r:!; b:$; writeln r,b; }")
 
-    assert [token.text for token in result.tokens if token.kind is TokenKind.DELIMITER] == [
-        "{", ":", "%", ";", ":=", "~", "(", ")", ";", ":", "!", ";",
-        ":", "$", ";", ",", ";", "}",
+    assert [
+        token.text for token in result.tokens if token.kind is TokenKind.DELIMITER
+    ] == [
+        "{",
+        ":",
+        "%",
+        ";",
+        ":=",
+        "~",
+        "(",
+        ")",
+        ";",
+        ":",
+        "!",
+        ";",
+        ":",
+        "$",
+        ";",
+        ",",
+        ";",
+        "}",
     ]
 
 
@@ -103,7 +152,10 @@ def test_ignores_comments_and_tracks_coordinates_after_crlf():
     result = scan("x/**/y /* строка\r\n***/ z\rw")
 
     assert [(token.text, token.line, token.column) for token in result.tokens] == [
-        ("x", 1, 1), ("y", 1, 6), ("z", 2, 6), ("w", 3, 1)
+        ("x", 1, 1),
+        ("y", 1, 6),
+        ("z", 2, 6),
+        ("w", 3, 1),
     ]
 
 
@@ -137,8 +189,11 @@ def test_returns_empty_lexeme_stream_for_only_trivia():
     ("filename", "numbers", "identifiers"),
     [
         ("01_area.txt", (), ("length", "width", "area")),
-        ("02_numbers.txt", ("101B", "17o", "25D", "0AfH", ".5", "2.5e+1", "1E-3", "2E2"),
-         ("whole", "fraction")),
+        (
+            "02_numbers.txt",
+            ("101B", "17o", "25D", "0AfH", ".5", "2.5e+1", "1E-3", "2E2"),
+            ("whole", "fraction"),
+        ),
         ("03_compare.txt", ("0",), ("a", "b", "same")),
         ("04_for.txt", ("0", "1", "5", "2", "6"), ("i", "sum")),
         ("05_countdown.txt", ("2", "1"), ("n", "limit")),
@@ -160,7 +215,9 @@ def test_cli_prints_pairs_and_optionally_tables(tmp_path):
 
     result = subprocess.run(
         [sys.executable, "-m", "recognizer.lexer", str(source), "--tables"],
-        cwd=ROOT, capture_output=True, text=True,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
     )
 
     assert result.returncode == 0, result.stderr
@@ -174,7 +231,9 @@ def test_cli_reports_error_to_stderr_and_exits_unsuccessfully(tmp_path):
 
     result = subprocess.run(
         [sys.executable, "-m", "recognizer.lexer", str(source)],
-        cwd=ROOT, capture_output=True, text=True,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
     )
 
     assert result.returncode == 1

@@ -7,7 +7,6 @@ import pytest
 from recognizer.lexer import Token, scan
 from recognizer.parser import NestingError, SyntaxNode, SyntacticError, parse
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -26,7 +25,13 @@ def visit(tree):
 
 @pytest.mark.parametrize(
     "filename",
-    ["01_area.txt", "02_numbers.txt", "03_compare.txt", "04_for.txt", "05_countdown.txt"],
+    [
+        "01_area.txt",
+        "02_numbers.txt",
+        "03_compare.txt",
+        "04_for.txt",
+        "05_countdown.txt",
+    ],
 )
 def test_all_coursework_programs_parse(filename):
     text = (ROOT / "examples" / filename).read_text(encoding="utf-8")
@@ -98,7 +103,9 @@ def test_rejects_invalid_syntax_at_unexpected_token(text, found):
     assert error.value.token.text == found
 
 
-@pytest.mark.parametrize("text", ["", "{", "{ writeln", "{ writeln 1;", "{ begin writeln 1;"])
+@pytest.mark.parametrize(
+    "text", ["", "{", "{ writeln", "{ writeln 1;", "{ begin writeln 1;"]
+)
 def test_reports_premature_eof(text):
     with pytest.raises(SyntacticError, match="Конец ввода") as error:
         parse_text(text)
@@ -113,8 +120,11 @@ def test_error_reports_the_position_of_unexpected_lexeme():
 
 def test_nearest_unmatched_if_takes_else():
     tree = parse_text("{ if (true) if (false) writeln 1 else writeln 2; }")
-    conditions = [node for node in visit(tree)
-                  if isinstance(node, SyntaxNode) and node.rule == "условный"]
+    conditions = [
+        node
+        for node in visit(tree)
+        if isinstance(node, SyntaxNode) and node.rule == "условный"
+    ]
 
     outer, inner = conditions
     assert not outer.children[-1].children
@@ -123,8 +133,11 @@ def test_nearest_unmatched_if_takes_else():
 
 def test_end_of_compound_statement_allows_outer_if_to_take_else():
     tree = parse_text("{ if (true) begin if (false) writeln 1 end else writeln 2; }")
-    outer, inner = [node for node in visit(tree)
-                    if isinstance(node, SyntaxNode) and node.rule == "условный"]
+    outer, inner = [
+        node
+        for node in visit(tree)
+        if isinstance(node, SyntaxNode) and node.rule == "условный"
+    ]
 
     assert outer.children[-1].children[0].text == "else"
     assert not inner.children[-1].children
@@ -132,8 +145,11 @@ def test_end_of_compound_statement_allows_outer_if_to_take_else():
 
 def test_parenthesized_expression_and_operator_priorities_are_reflected_in_tree():
     tree = parse_text("{ writeln ~(a or b) mult c plus d EQ e; }")
-    output = next(node for node in visit(tree)
-                  if isinstance(node, SyntaxNode) and node.rule == "вывод")
+    output = next(
+        node
+        for node in visit(tree)
+        if isinstance(node, SyntaxNode) and node.rule == "вывод"
+    )
 
     def operator_at_level(node):
         continuation = node.children[1]
@@ -156,7 +172,10 @@ def test_flat_expression_does_not_require_recursive_calls_per_term():
     operators = 1500
     tree = parse_text("{ writeln " + "1 plus " * operators + "1; }")
 
-    assert sum(isinstance(node, Token) and node.text == "plus" for node in visit(tree)) == operators
+    assert (
+        sum(isinstance(node, Token) and node.text == "plus" for node in visit(tree))
+        == operators
+    )
 
 
 def test_reports_nesting_limit_separately_from_invalid_syntax():
@@ -174,13 +193,17 @@ def test_reports_nesting_limit_separately_from_invalid_syntax():
         ("{ writeln 8O; }", 1, "недопустимая запись числа"),
     ],
 )
-def test_cli_distinguishes_lexical_and_syntactic_results(tmp_path, source, expected_exit, output):
+def test_cli_distinguishes_lexical_and_syntactic_results(
+    tmp_path, source, expected_exit, output
+):
     path = tmp_path / "program.txt"
     path.write_text(source, encoding="utf-8")
 
     result = subprocess.run(
         [sys.executable, "-m", "recognizer.parser", str(path)],
-        cwd=ROOT, capture_output=True, text=True,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
     )
 
     assert result.returncode == expected_exit
