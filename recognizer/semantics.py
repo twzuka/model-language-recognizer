@@ -125,8 +125,7 @@ class _Analyzer:
         for token in _names(names):
             if token.text in self.identifiers:
                 raise SemanticError(
-                    token,
-                f"повторное объявление переменной {token.text!r}"
+                    token, f"повторное объявление переменной {token.text!r}"
                 )
             self.identifiers[token.text] = Declaration(token, value_type)
 
@@ -206,8 +205,7 @@ class _Analyzer:
         counter = initial.token(0)
         if self._type_of(counter) != INTEGER:
             raise SemanticError(
-                counter,
-                f"счётчик цикла {counter.text!r} должен иметь целый тип %"
+                counter, f"счётчик цикла {counter.text!r} должен иметь целый тип %"
             )
         # Счётчик целый, поэтому присваивание проверит и начальное значение.
         self._assignment(initial)
@@ -224,8 +222,7 @@ class _Analyzer:
         actual = self._expression_type(expression)
         if actual != INTEGER:
             raise SemanticError(
-                token,
-                f"{subject} требует целый тип %, получен тип {actual.value}"
+                token, f"{subject} требует целый тип %, получен тип {actual.value}"
             )
 
     def _input(self, node: SyntaxNode) -> None:
@@ -306,8 +303,7 @@ class _Analyzer:
         self.stack.pop()  # снимаем знак ~
         if operand != BOOLEAN:
             raise SemanticError(
-                operator,
-                f"операция '~' требует тип $, получен тип {operand.value}"
+                operator, f"операция '~' требует тип $, получен тип {operand.value}"
             )
         self.stack.append(BOOLEAN)
         self._record("Свернуть ~ $ → $")
@@ -354,12 +350,8 @@ def main(argv: list[str] | None = None) -> int:
         description="Распознаватель модельного языка, вариант 26.",
     )
     parser.add_argument("source", type=Path, help="программа в UTF-8")
-    parser.add_argument(
-        "--tables", action="store_true", help="таблицы имён и операций"
-    )
-    parser.add_argument(
-        "--trace", action="store_true", help="показать стек типов"
-    )
+    parser.add_argument("--tables", action="store_true", help="таблицы имён и операций")
+    parser.add_argument("--trace", action="store_true", help="показать стек типов")
     args = parser.parse_args(argv)
     try:
         source = args.source.read_text(encoding="utf-8-sig")

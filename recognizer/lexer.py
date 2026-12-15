@@ -69,10 +69,31 @@ class LexicalError(ValueError):
 
 # Порядок записей задаёт второе число в коде лексемы.
 WORDS = (
-    "begin", "end", "if", "else", "for", "to", "step", "next", "while",
-    "readln", "writeln", "true", "false",
-    "NE", "EQ", "LT", "LE", "GT", "GE",
-    "plus", "min", "or", "mult", "div", "and",
+    "begin",
+    "end",
+    "if",
+    "else",
+    "for",
+    "to",
+    "step",
+    "next",
+    "while",
+    "readln",
+    "writeln",
+    "true",
+    "false",
+    "NE",
+    "EQ",
+    "LT",
+    "LE",
+    "GT",
+    "GE",
+    "plus",
+    "min",
+    "or",
+    "mult",
+    "div",
+    "and",
 )
 DELIMITERS = ("{", "}", "%", "!", "$", ",", ";", ":", ":=", "(", ")", "~")
 
@@ -98,23 +119,37 @@ _HEX_TRANSITIONS = {_HEX: "HEX_BODY", "h": "INT_END"}
 # Пока читаем цифры, помним, годятся ли они для основания 2, 8 или 10.
 _NUMBER_EDGES: dict[str, dict[str, str]] = {
     "START": {
-        "01": "BIN_DIGITS", "234567": "OCT_DIGITS", "89": "DEC_DIGITS",
+        "01": "BIN_DIGITS",
+        "234567": "OCT_DIGITS",
+        "89": "DEC_DIGITS",
         ".": "DOT",
     },
     "BIN_DIGITS": {
-        "01": "BIN_DIGITS", "234567": "OCT_DIGITS", "89": "DEC_DIGITS",
-        "bd": "INT_OR_HEX", "acf": "HEX_BODY", "ho": "INT_END",
-        "e": "EXP_OR_HEX", ".": "DOT",
+        "01": "BIN_DIGITS",
+        "234567": "OCT_DIGITS",
+        "89": "DEC_DIGITS",
+        "bd": "INT_OR_HEX",
+        "acf": "HEX_BODY",
+        "ho": "INT_END",
+        "e": "EXP_OR_HEX",
+        ".": "DOT",
     },
     "OCT_DIGITS": {
-        "01234567": "OCT_DIGITS", "89": "DEC_DIGITS",
-        "d": "INT_OR_HEX", "abcf": "HEX_BODY", "ho": "INT_END",
-        "e": "EXP_OR_HEX", ".": "DOT",
+        "01234567": "OCT_DIGITS",
+        "89": "DEC_DIGITS",
+        "d": "INT_OR_HEX",
+        "abcf": "HEX_BODY",
+        "ho": "INT_END",
+        "e": "EXP_OR_HEX",
+        ".": "DOT",
     },
     "DEC_DIGITS": {
         _DIGITS: "DEC_DIGITS",
-        "d": "INT_OR_HEX", "abcf": "HEX_BODY", "h": "INT_END",
-        "e": "EXP_OR_HEX", ".": "DOT",
+        "d": "INT_OR_HEX",
+        "abcf": "HEX_BODY",
+        "h": "INT_END",
+        "e": "EXP_OR_HEX",
+        ".": "DOT",
     },
     # 101B уже целое, но 101BH тоже допустимо.
     "INT_OR_HEX": _HEX_TRANSITIONS,
@@ -122,11 +157,15 @@ _NUMBER_EDGES: dict[str, dict[str, str]] = {
     "INT_END": {},
     # В 1E2 буква E задаёт порядок, в 1E2H это цифра.
     "EXP_OR_HEX": {
-        _DIGITS: "EXP_DIGITS_OR_HEX", "+-": "EXP_SIGN",
-        "abcdef": "HEX_BODY", "h": "INT_END",
+        _DIGITS: "EXP_DIGITS_OR_HEX",
+        "+-": "EXP_SIGN",
+        "abcdef": "HEX_BODY",
+        "h": "INT_END",
     },
     "EXP_DIGITS_OR_HEX": {
-        _DIGITS: "EXP_DIGITS_OR_HEX", "abcdef": "HEX_BODY", "h": "INT_END",
+        _DIGITS: "EXP_DIGITS_OR_HEX",
+        "abcdef": "HEX_BODY",
+        "h": "INT_END",
     },
     "DOT": {_DIGITS: "FRACTION"},
     "FRACTION": {_DIGITS: "FRACTION", "e": "EXPONENT"},
@@ -189,9 +228,7 @@ class _Scanner:
             else:
                 tokens.append(self._delimiter())
 
-        return ScanResult(
-            tuple(tokens), tuple(self.numbers), tuple(self.identifiers)
-        )
+        return ScanResult(tuple(tokens), tuple(self.numbers), tuple(self.identifiers))
 
     def _peek(self) -> str:
         """Посмотреть текущий символ, не сдвигая позицию."""
@@ -215,15 +252,23 @@ class _Scanner:
         # Сначала читаем имя целиком, чтобы отличить if от if2.
         while self._peek() in _NAME_CHARS:
             self._advance()
-        text = self.source[start:self.position]
+        text = self.source[start : self.position]
         if text in _WORD_INDEX:
             return Token(
-                TokenKind.WORD, text, self.line, column,
-                Table.WORDS, _WORD_INDEX[text],
+                TokenKind.WORD,
+                text,
+                self.line,
+                column,
+                Table.WORDS,
+                _WORD_INDEX[text],
             )
         return Token(
-            TokenKind.IDENTIFIER, text, self.line, column,
-            Table.IDENTIFIERS, _index(self.identifiers, text),
+            TokenKind.IDENTIFIER,
+            text,
+            self.line,
+            column,
+            Table.IDENTIFIERS,
+            _index(self.identifiers, text),
         )
 
     def _number(self) -> Token:
@@ -242,13 +287,15 @@ class _Scanner:
         if kind is None or self._peek() in _NUMBER_CHARS:
             while self._peek() in _NUMBER_CHARS:
                 self._advance()
-            text = self.source[start:self.position]
-            raise LexicalError(
-                f"недопустимая запись числа {text!r}", self.line, column
-            )
-        text = self.source[start:self.position]
+            text = self.source[start : self.position]
+            raise LexicalError(f"недопустимая запись числа {text!r}", self.line, column)
+        text = self.source[start : self.position]
         return Token(
-            kind, text, self.line, column, Table.NUMBERS,
+            kind,
+            text,
+            self.line,
+            column,
+            Table.NUMBERS,
             _index(self.numbers, text),
         )
 
@@ -269,12 +316,14 @@ class _Scanner:
         if text == ":" and self._peek() == "=":
             text += self._advance()
         if text not in _DELIMITER_INDEX:
-            raise LexicalError(
-                f"недопустимый символ {text!r}", self.line, column
-            )
+            raise LexicalError(f"недопустимый символ {text!r}", self.line, column)
         return Token(
-            TokenKind.DELIMITER, text, self.line, column,
-            Table.DELIMITERS, _DELIMITER_INDEX[text],
+            TokenKind.DELIMITER,
+            text,
+            self.line,
+            column,
+            Table.DELIMITERS,
+            _DELIMITER_INDEX[text],
         )
 
 
@@ -283,9 +332,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Лексический анализ программы варианта 26."
     )
     parser.add_argument("source", type=Path, help="программа в UTF-8")
-    parser.add_argument(
-        "--tables", action="store_true", help="вывести таблицы лексем"
-    )
+    parser.add_argument("--tables", action="store_true", help="вывести таблицы лексем")
     args = parser.parse_args(argv)
     try:
         result = scan(args.source.read_text(encoding="utf-8-sig"))
