@@ -23,22 +23,25 @@ INTEGER = ValueType.INTEGER
 REAL = ValueType.REAL
 BOOLEAN = ValueType.BOOLEAN
 
-_NUMERIC_TYPES = (INTEGER, REAL)
-
+# В таблице ключ состоит из операции и двух типов. Пропуск означает ошибку.
 BINARY_OPERATIONS: dict[tuple[str, ValueType, ValueType], ValueType] = {}
-for operator in ("plus", "min", "mult", "div", "NE", "EQ", "LT", "LE", "GT", "GE"):
-    for left in _NUMERIC_TYPES:
-        for right in _NUMERIC_TYPES:
-            if operator in ("plus", "min", "mult"):
-                result_type = INTEGER if left is INTEGER and right is INTEGER else REAL
-            elif operator == "div":
-                result_type = REAL
-            else:
-                result_type = BOOLEAN
-            BINARY_OPERATIONS[operator, left, right] = result_type
 
-for operator in ("NE", "EQ", "or", "and"):
-    BINARY_OPERATIONS[operator, BOOLEAN, BOOLEAN] = BOOLEAN
+for op in ("plus", "min", "mult", "div"):
+    # Деление двух целых тоже даёт действительное число.
+    int_pair_result = REAL if op == "div" else INTEGER
+    BINARY_OPERATIONS[op, INTEGER, INTEGER] = int_pair_result
+    BINARY_OPERATIONS[op, INTEGER, REAL] = REAL
+    BINARY_OPERATIONS[op, REAL, INTEGER] = REAL
+    BINARY_OPERATIONS[op, REAL, REAL] = REAL
+
+for op in ("NE", "EQ", "LT", "LE", "GT", "GE"):
+    BINARY_OPERATIONS[op, INTEGER, INTEGER] = BOOLEAN
+    BINARY_OPERATIONS[op, INTEGER, REAL] = BOOLEAN
+    BINARY_OPERATIONS[op, REAL, INTEGER] = BOOLEAN
+    BINARY_OPERATIONS[op, REAL, REAL] = BOOLEAN
+
+for op in ("NE", "EQ", "or", "and"):
+    BINARY_OPERATIONS[op, BOOLEAN, BOOLEAN] = BOOLEAN
 
 
 @dataclass(frozen=True)
@@ -64,17 +67,29 @@ class SemanticError(ValueError):
 
     def __init__(self, token: Token, message: str) -> None:
         self.token = token
-        super().__init__(f"Строка {token.line}, столбец {token.column}: {message}")
+        position = f"Строка {token.line}, столбец {token.column}"
+        super().__init__(f"{position}: {message}")
+
+
+def analyze(tree: SyntaxNode, *, trace: bool = False) -> SemanticResult:
+    """Вернуть объявления и, если trace=True, шаги проверки типов."""
+    try:
+        return _Analyzer(trace).run(tree)
+    except RecursionError as error:
+        raise NestingError(
+            "Слишком глубокая вложенность для семантического анализа."
+        ) from error
 
 
 def _groups(node: SyntaxNode) -> Iterator[SyntaxNode]:
-    """Последний потомок каждого звена ведёт к продолжению списка."""
+    """Последний потомок ведёт к продолжению. Узел ε завершает список."""
     while node.children:
         yield node
         node = node.node(-1)
 
 
 def _names(node: SyntaxNode) -> Iterator[Token]:
+    # Первое имя стоит отдельно. В каждом продолжении перед именем запятая.
     yield node.token(0)
     for group in _groups(node.node(1)):
         yield group.token(1)
@@ -88,12 +103,12 @@ class _Analyzer:
         self.steps: list[StackStep] = []
 
     def run(self, tree: SyntaxNode) -> SemanticResult:
-        element = tree.node(1)
-        tail = tree.node(3)
-        self._element(element)
-        for group in _groups(tail):
+        # Идём по порядку, чтобы имя нельзя было использовать до объявления.
+        self._element(tree.node(1))
+        for group in _groups(tree.node(3)):
             self._element(group.node(0))
-        return SemanticResult(tuple(self.identifiers.values()), tuple(self.steps))
+        declarations = tuple(self.identifiers.values())
+        return SemanticResult(declarations, tuple(self.steps))
 
     def _element(self, node: SyntaxNode) -> None:
         item = node.node(0)
@@ -103,34 +118,41 @@ class _Analyzer:
             self._operator(item)
 
     def _declare(self, node: SyntaxNode) -> None:
+        # Потомки объявления по БНФ: список имён, двоеточие, тип.
         names = node.node(0)
         kind = node.node(2)
         value_type = ValueType(kind.token(0).text)
         for token in _names(names):
             if token.text in self.identifiers:
                 raise SemanticError(
-                    token, f"повторное объявление переменной {token.text!r}"
+                    token,
+                f"повторное объявление переменной {token.text!r}"
                 )
             self.identifiers[token.text] = Declaration(token, value_type)
 
     def _type_of(self, token: Token) -> ValueType:
         declaration = self.identifiers.get(token.text)
         if declaration is None:
-            raise SemanticError(token, f"переменная {token.text!r} не объявлена")
+            message = f"переменная {token.text!r} не объявлена"
+            raise SemanticError(token, message)
         return declaration.value_type
 
     def _operator(self, node: SyntaxNode) -> None:
         item = node.node(0)
-        handlers = {
-            "блок": self._block,
-            "присваивание": self._assignment,
-            "условный": self._if,
-            "цикл_for": self._for,
-            "цикл_while": self._while,
-            "ввод": self._input,
-            "вывод": self._output,
-        }
-        handlers[item.rule](item)
+        if item.rule == "блок":
+            self._block(item)
+        elif item.rule == "присваивание":
+            self._assignment(item)
+        elif item.rule in ("условный", "цикл_while"):
+            self._conditional(item)
+        elif item.rule == "цикл_for":
+            self._for(item)
+        elif item.rule == "ввод":
+            self._input(item)
+        elif item.rule == "вывод":
+            self._output(item)
+        else:
+            raise ValueError(f"Неизвестный оператор: {item.rule}")
 
     def _block(self, node: SyntaxNode) -> None:
         first = node.node(1)
@@ -140,42 +162,40 @@ class _Analyzer:
             self._operator(group.node(1))
 
     def _assignment(self, node: SyntaxNode) -> None:
+        # В том же порядке, что в _assignment парсера: имя, :=, выражение.
         variable = node.token(0)
         operator = node.token(1)
         expression = node.node(2)
         target = self._type_of(variable)
         actual = self._expression_type(expression)
-        if actual is not target and (target, actual) != (REAL, INTEGER):
-            raise SemanticError(
-                operator,
-                f"нельзя присвоить значение типа {actual.value} переменной "
-                f"{variable.text!r} типа {target.value}",
-            )
+        if target == actual:
+            return
+        # Целое можно записать в действительную переменную.
+        if target == REAL and actual == INTEGER:
+            return
+        raise SemanticError(
+            operator,
+            f"нельзя присвоить значение типа {actual.value} переменной "
+            f"{variable.text!r} типа {target.value}",
+        )
 
-    def _check_condition(self, keyword: Token, expression: SyntaxNode) -> None:
-        actual = self._expression_type(expression)
-        if actual is not BOOLEAN:
+    def _conditional(self, node: SyntaxNode) -> None:
+        # У if и while общее начало: ключевое слово, (, условие, ), тело.
+        keyword = node.token(0)
+        condition = node.node(2)
+        body = node.node(4)
+        actual = self._expression_type(condition)
+        if actual != BOOLEAN:
             raise SemanticError(
                 keyword,
-                f"условие {keyword.text!r} должно иметь логический тип $, получен тип {actual.value}",
+                f"условие {keyword.text!r} должно иметь логический тип $, "
+                f"получен тип {actual.value}",
             )
-
-    def _if(self, node: SyntaxNode) -> None:
-        keyword = node.token(0)
-        condition = node.node(2)
-        body = node.node(4)
-        alternative = node.node(5)
-        self._check_condition(keyword, condition)
         self._operator(body)
-        if alternative.children:
-            self._operator(alternative.node(1))
-
-    def _while(self, node: SyntaxNode) -> None:
-        keyword = node.token(0)
-        condition = node.node(2)
-        body = node.node(4)
-        self._check_condition(keyword, condition)
-        self._operator(body)
+        if keyword.text == "if":
+            alternative = node.node(5)
+            if alternative.children:
+                self._operator(alternative.node(1))
 
     def _for(self, node: SyntaxNode) -> None:
         initial = node.node(1)
@@ -184,10 +204,12 @@ class _Analyzer:
         step = node.node(4)
         body = node.node(5)
         counter = initial.token(0)
-        if self._type_of(counter) is not INTEGER:
+        if self._type_of(counter) != INTEGER:
             raise SemanticError(
-                counter, f"счётчик цикла {counter.text!r} должен иметь целый тип %"
+                counter,
+                f"счётчик цикла {counter.text!r} должен иметь целый тип %"
             )
+        # Счётчик целый, поэтому присваивание проверит и начальное значение.
         self._assignment(initial)
         self._check_integer(to, limit, "граница цикла")
         if step.children:
@@ -200,9 +222,10 @@ class _Analyzer:
         self, token: Token, expression: SyntaxNode, subject: str
     ) -> None:
         actual = self._expression_type(expression)
-        if actual is not INTEGER:
+        if actual != INTEGER:
             raise SemanticError(
-                token, f"{subject} требует целый тип %, получен тип {actual.value}"
+                token,
+                f"{subject} требует целый тип %, получен тип {actual.value}"
             )
 
     def _input(self, node: SyntaxNode) -> None:
@@ -218,12 +241,15 @@ class _Analyzer:
             self._expression_type(group.node(1))
 
     def _record(self, action: str) -> None:
-        if self.trace:
-            values = (
-                item.value if isinstance(item, ValueType) else item.text
-                for item in self.stack
-            )
-            self.steps.append(StackStep(action, tuple(values)))
+        if not self.trace:
+            return
+        values = []
+        for item in self.stack:
+            if isinstance(item, ValueType):
+                values.append(item.value)
+            else:
+                values.append(item.text)
+        self.steps.append(StackStep(action, tuple(values)))
 
     def _expression_type(self, node: SyntaxNode) -> ValueType:
         self._record("Начало выражения")
@@ -236,46 +262,55 @@ class _Analyzer:
         if node.rule == "множитель":
             self._factor(node)
             return
+        # В дереве уже учтён приоритет. Сначала обходим левую часть,
+        # затем кладём знак и обходим правую часть до свёртки.
         first = node.node(0)
         tail = node.node(1)
         self._push_expression(first)
         for group in _groups(tail):
-            token = group.node(0).token(0)
-            term = group.node(1)
-            self.stack.append(token)
-            self._record(f"Записать операцию {token.text}")
-            self._push_expression(term)
+            operator = group.node(0).token(0)
+            self.stack.append(operator)
+            self._record(f"Записать операцию {operator.text}")
+            self._push_expression(group.node(1))
             self._reduce_binary()
 
     def _factor(self, node: SyntaxNode) -> None:
         first = node.children[0]
         if isinstance(first, SyntaxNode):
+            # В дереве число и логическая константа имеют свой узел.
             token = first.token(0)
             if first.rule == "логическая_константа":
                 value_type = BOOLEAN
+            elif token.kind == TokenKind.INTEGER:
+                value_type = INTEGER
             else:
-                value_type = INTEGER if token.kind is TokenKind.INTEGER else REAL
+                value_type = REAL
         elif first.text == "(":
             self._push_expression(node.node(1))
             return
         elif first.text == "~":
-            self.stack.append(first)
-            self._record("Записать операцию ~")
-            self._push_expression(node.node(1))
-            operand = self._pop_type()
-            self.stack.pop()
-            if operand is not BOOLEAN:
-                raise SemanticError(
-                    first, f"операция '~' требует тип $, получен тип {operand.value}"
-                )
-            self.stack.append(BOOLEAN)
-            self._record("Свернуть ~ $ → $")
+            self._negation(first, node.node(1))
             return
         else:
             token = first
             value_type = self._type_of(token)
+
         self.stack.append(value_type)
         self._record(f"Записать тип {token.text}: {value_type.value}")
+
+    def _negation(self, operator: Token, factor: SyntaxNode) -> None:
+        self.stack.append(operator)
+        self._record("Записать операцию ~")
+        self._push_expression(factor)
+        operand = self._pop_type()
+        self.stack.pop()  # снимаем знак ~
+        if operand != BOOLEAN:
+            raise SemanticError(
+                operator,
+                f"операция '~' требует тип $, получен тип {operand.value}"
+            )
+        self.stack.append(BOOLEAN)
+        self._record("Свернуть ~ $ → $")
 
     def _pop_type(self) -> ValueType:
         item = self.stack.pop()
@@ -284,6 +319,7 @@ class _Analyzer:
         raise TypeError("В стеке ожидался тип операнда")
 
     def _reduce_binary(self) -> None:
+        # Вершина справа. Например, [%, plus, %, mult, %] → [%, plus, %].
         right = self._pop_type()
         operator = self.stack.pop()
         if not isinstance(operator, Token):
@@ -293,22 +329,23 @@ class _Analyzer:
         if result is None:
             raise SemanticError(
                 operator,
-                f"операция {operator.text!r} не определена для типов {left.value} и {right.value}",
+                f"операция {operator.text!r} не определена для типов "
+                f"{left.value} и {right.value}",
             )
         self.stack.append(result)
-        self._record(
-            f"Свернуть {left.value} {operator.text} {right.value} → {result.value}"
-        )
+        operation = f"{left.value} {operator.text} {right.value}"
+        self._record(f"Свернуть {operation} → {result.value}")
 
 
-def analyze(tree: SyntaxNode, *, trace: bool = False) -> SemanticResult:
-    """Проверить дерево программы и вернуть объявления и, по запросу, шаги стека."""
-    try:
-        return _Analyzer(trace).run(tree)
-    except RecursionError as error:
-        raise NestingError(
-            "Слишком глубокая вложенность для семантического анализа."
-        ) from error
+def _print_tables(result: SemanticResult) -> None:
+    print("\nТаблица идентификаторов\nНомер\tИмя\tОписан\tТип")
+    for entry in result.identifiers:
+        token = entry.token
+        print(f"{token.index}\t{token.text}\t1\t{entry.value_type.value}")
+
+    print("\nТаблица двуместных операций\nОперация\tТип 1\tТип 2\tРезультат")
+    for (op, left, right), kind in BINARY_OPERATIONS.items():
+        print(f"{op}\t{left.value}\t{right.value}\t{kind.value}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -316,42 +353,39 @@ def main(argv: list[str] | None = None) -> int:
         prog="python -m recognizer",
         description="Распознаватель модельного языка, вариант 26.",
     )
-    parser.add_argument("source", type=Path, help="файл исходной программы в UTF-8")
+    parser.add_argument("source", type=Path, help="программа в UTF-8")
     parser.add_argument(
-        "--tables", action="store_true", help="вывести таблицы семантического анализа"
+        "--tables", action="store_true", help="таблицы имён и операций"
     )
     parser.add_argument(
-        "--trace", action="store_true", help="вывести шаги работы стека типов"
+        "--trace", action="store_true", help="показать стек типов"
     )
     args = parser.parse_args(argv)
     try:
         source = args.source.read_text(encoding="utf-8-sig")
+        # Три этапа идут по порядку. Ошибка останавливает проверку.
         tokens = scan(source).tokens
         tree = parse(tokens)
         result = analyze(tree, trace=args.trace)
     except (OSError, UnicodeError) as error:
         print(f"Ошибка чтения файла. {error}", file=sys.stderr)
         return 1
-    except (LexicalError, SyntacticError, SemanticError, NestingError) as error:
-        heading = {
-            LexicalError: "Лексическая ошибка",
-            SyntacticError: "Синтаксическая ошибка",
-            SemanticError: "Семантическая ошибка",
-            NestingError: "Ограничение анализа",
-        }[type(error)]
-        print(f"{heading}. {error}", file=sys.stderr)
+    except LexicalError as error:
+        print(f"Лексическая ошибка. {error}", file=sys.stderr)
+        return 1
+    except SyntacticError as error:
+        print(f"Синтаксическая ошибка. {error}", file=sys.stderr)
+        return 1
+    except SemanticError as error:
+        print(f"Семантическая ошибка. {error}", file=sys.stderr)
+        return 1
+    except NestingError as error:
+        print(f"Ограничение анализа. {error}", file=sys.stderr)
         return 1
 
     print("Программа прошла семантическую проверку.")
     if args.tables:
-        print("\nТаблица идентификаторов\nНомер\tИмя\tОписан\tТип")
-        for entry in result.identifiers:
-            print(
-                f"{entry.token.index}\t{entry.token.text}\t1\t{entry.value_type.value}"
-            )
-        print("\nТаблица двуместных операций\nОперация\tТип 1\tТип 2\tРезультат")
-        for (operator, left, right), value_type in BINARY_OPERATIONS.items():
-            print(f"{operator}\t{left.value}\t{right.value}\t{value_type.value}")
+        _print_tables(result)
     if args.trace:
         print("\nСтек типов (дно → вершина)")
         for step in result.steps:
